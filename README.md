@@ -1,59 +1,30 @@
- 🎯 MapleGuessr (Early Access v0.3.2)
+# MapleGuessr
 
-A daily guessing game for MapleLegends items, inspired by Wordle-style mechanics.  
-Guess the hidden item by entering names — the table will give you feedback on your guess based on stats and source.
+Find five pieces of MapleStory Classic World gear. The bag starts with 12 possible answers and grows to 64. Pick from the bag or search the whole catalog to test a theory. Each guess removes candidates that would have given different clues.
 
-## 📖 How to Play
-1. ▶️ The game auto-starts in **Daily** mode. Click **MapleGuessr** to return to the menu (Equipment only; NPCs/Bosses are WIP).
-2. ⌨️ Enter your guess. The suggestion list helps with spelling and narrows as hints unlock.
-3. 📊 The table compares your guess to the answer:
-   - 🟩 **Green** = Exact match
-   - 🟨 **Yellow** = Close match (Equip Level gap ≤ ±20, or same source type but different specific source)
-   - ⬛ **Grey** = No match
-4. ⬆️⬇️ **Equip Level (Range)**
-   - Items use **min–max** level ranges (e.g., `50–90`).
-   - `✓` means your range **overlaps** the answer’s range.
-   - `↑` means the answer’s range is **higher**.
-   - `↓` means the answer’s range is **lower**.
-5. 🧠 **Hints** (under Mode)
-   - Hint 1: Source badges
-   - Hint 2: Weapon / Armor / Acc (earlier)
-   - Hint 3: Exact category (e.g., `One-Handed Sword`)
-   - Hint 4: Category + classes
-   - Hint 5: Category + classes + source
-6. 🎛 **Settings (⚙)**
-   - Abbreviate class names (live)
-   - Show hints (live)
-7. ♾ **Endless Mode**
-   - Toggle via **Endless Mode** button
-   - Use **Next Item** to keep going
-8.  "Dropped By / Source" includes badges:
-   - [PQ], [Gachapon], [Quest], [Mob], [Store], [Event]
-9. 🔄 Keep guessing until you find the correct item!
+Run `python -m http.server 8000` here and open http://localhost:8000. The site is plain HTML, CSS, and JavaScript. Run the tests with `node --test tests/game.test.mjs`.
 
-## 🛠 Development Notes
-- The app is split into `index.html`, `css/style.css`, and `js/main.js`.
-- Data is loaded from `data/pool.json` (run with a local server like Live Server).
-- Equip Level is stored as **minLevel/maxLevel**; missing values are treated as `0` for display.
-- Data accuracy is based on MapleLegends (v62) with custom exceptions where applicable.
-- Certain items are compiled together to keep gameplay fair and fun (e.g., color/gender variants).
+## Playing
 
-## 📅 Changelog 🧩 Update v0.3.2 – Mobile + UX
-- Mobile table scaling and column clipping (ellipsis)
-- Column headers shortened for mobile readability
-- Source badges as the first hint (badge-only) and cumulative hint display
-- Search matches category terms across all playable items
-- Drop/source formatting improvements (multi‑tags, ordering, truncation)
-- Wordle-style share output uses last 6 rows + total guesses
-- Exact source match highlighted in green
+Enter submits the highlighted suggestion. Arrow keys change the selection. Clicking a suggestion fills the search box. Each round allows six different guesses.
 
-## 🚀 Future Plans
-- Expand item list
-- Implement daily leaderboard
-- Add NPC and Boss categories
----
+- ✓ means an exact value or a shared acquisition source.
+- ≈ means within five levels, at least one shared class, the same equipment family, or the same kind of source. Arrows point toward the answer's level.
+- × means different. A question mark means one side is unknown.
+- The first ✓ or ≈ in each column earns one coin per round. Three coins buy a first letter. Coins carry between rounds.
+- A win pays 1,000 points minus 100 per miss and 150 for a hint. Six misses break the streak and pay zero.
 
-## 📜 Credits
-- Created by Jacob / MMScrub  | Play-Tested by @lynerd 
-- Inspired by **MapleLegends** and community projects like **MCDLE**, and **Wordle** 
-- See CHANGELOG.md for details
+Daily resets at midnight UTC. The day number selects five consecutive IDs in `data/daily-v1.json`. Keep that list fixed when importing gear. For a new rotation, publish a new version with an explicit UTC start date. Each browser saves a snapshot of the pool, bags and guesses. The old MapleLegends saves are left untouched and ignored. Endless uses separate progress.
+
+## Updating the catalog
+
+Use the [Classic database](https://github.com/Bromelda/maplestory-classic-database/tree/main/data) files from the same revision. Run `python tools/import.py ../maplestory-classic-database/data`, then review the diff and run the tests.
+
+1. Match gear.json to items.json by unique positive gid. Check the name and equip level. The item's string id connects monsters.json and quests.json. Shops and recipes are on the item itself. Duplicate names or IDs require review.
+2. Check availability against [NiaMeowDB equipment](https://meowdb.com/msclassic/item-db/equipment). Add the gid to `data/review.json` with its exact name, confirmed monster IDs, NPC IDs, quest IDs or craft disciplines, and optionally a verified pair of NiaDB page number and trade status. Only use the marker "released" with separate evidence of availability and no verified source. Missing trade or source information stays null.
+3. Check [NPC stock](https://meowdb.com/msclassic/npc-shops) and [recipe unlocks](https://meowdb.com/msclassic/crafting). The current craft cap is 9. Counted drops require positive rates and kill counts. Event and unconfirmed quests are excluded. Reviewed rewards include Lucas's Reply, Biggs's Collection of Items and [John's quests](https://meowdb.com/msclassic/guides/jump-quests).
+4. Record independently confirmed gaps in `data/supplement.json`. This covers [Forgotten Hollow](https://meowdb.com/msclassic/guides/forgotten-hollow-the-new-endgame-area) drops and Torin's stock, plus [Cromi from Malady](https://meowdb.com/msclassic/forum/guides/Grummash/cleric-meso-management-guide). Recheck those entries when the upstream tables change.
+
+This is a verified subset. An omitted source is not evidence that an item cannot drop there. Armor includes shields and earrings. Different colors are separate IDs. No level ranges are inferred.
+
+Catalog data adapted from Bromelda's MapleStory Classic Database, Club FM and [MapleClassic Wiki](https://mapleclassic.wiki), with availability checks from NiaMeowDB. The adapted data is shared under [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/). MapleStory belongs to Nexon.

@@ -1,108 +1,89 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
-<head>
-<meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-<title>MapleGuessr v0.2.5 (Early Access)</title>
-<link rel="stylesheet" href="css/style.css">
-</head>
-<body>
-
-<div class="top-bar">
-  <div class="top-bar-spacer"></div>
-  <h1 id="title">MapleGuessr</h1>
-  <button id="settings-btn" class="icon-btn" aria-label="Settings">⚙</button>
-</div>
-
-<!-- Menu -->
-<div id="menu" class="menu">
-  <div><button id="play-items">Items</button></div>
-  <div><button disabled>NPCs</button><div class="wip">(WIP)</div></div>
-  <div><button disabled>Bosses</button><div class="wip">(WIP)</div></div>
-</div>
-
-<!-- Game -->
-<div id="game" class="game-container">
-  <h2 id="game-title">Equipment</h2>
-
-  <div class="mode-row">
-    <div id="mode" class="mode-indicator"></div>
-    <button id="endless-btn" class="ghost-btn">Endless Mode</button>
-    <button id="endless-reset-btn" class="ghost-btn hidden">Next Item</button>
-  </div>
-  <div id="category" class="mode-indicator"></div>
-  <div id="guess-counter" class="counter"></div>
-
-  <input type="text" id="guess-input" placeholder="Enter your guess..." autocomplete="off"/>
-  <ul id="suggestions"></ul>
-  <button id="submit-btn">Submit</button>
-
-
-  <div class="table-wrap">
-    <table id="guess-table">
-      <thead>
-        <tr>
-        <th class="col-item">Item</th>
-        <th class="col-level">Equip Level</th>
-        <th class="col-class">Class</th>
-        <th class="col-category">Category</th>
-        <th class="col-tradable">Tradable</th>
-        <th class="drop-col">Dropped By / Source</th>
-        </tr>
-      </thead>
-      <tbody></tbody>
-    </table>
-  </div>
-
-  <div class="result-row">
-    <p id="result"></p>
-    <button id="copy-btn" class="ghost-btn">Copy Results</button>
-  </div>
-
-  <!-- How to Play -->
-  <div class="howto">
-    <div class="howto-header" id="howto-toggle">How to Play +</div>
-    <div class="howto-content" id="howto-content">
-      <p><strong>Goal:</strong> Guess the hidden MapleLegends item of the day.</p>
-      <p><strong>Colors:</strong></p>
-      <ul>
-        <li>Green = Exact/overlap match</li>
-        <li>Yellow = Close (Equip Level range within ±20, or same source type but different specific source)</li>
-        <li>Gray = No match</li>
-      </ul>
-      <p><strong>Equip Level (Range):</strong>
-         ✓ when your range overlaps the answer’s range; ↑ means the answer’s range is higher; ↓ means lower.</p>
-      <p><strong>Source badges:</strong>
-        <span class="badge mob">[Mob]</span>
-        <span class="badge pq">[PQ]</span>
-        <span class="badge gach">[Gachapon]</span>
-        <span class="badge quest">[Quest]</span>
-        <span class="badge store">[Store]</span>
-        <span class="badge event">[Event]</span>
-        (Quest includes Exchanges; Store means NPC shops.)
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>MapleGuessr · Equipment Expedition</title>
+    <link rel="stylesheet" href="css/style.css" />
+    <script type="module" src="js/main.js"></script>
+  </head>
+  <body>
+    <header>
+      <strong
+        ><svg viewBox="0 0 32 32" width="36" aria-hidden="true">
+          <path
+            fill="#fc7132"
+            stroke="#963e2b"
+            stroke-width="2"
+            d="M16 2l3 7 4-2-2 9 6-5v4l4 1-8 8 1 3-7-1v5h-2v-5l-8 1 1-3-7-8 4-1v-4l6 5-2-9 4 2z"
+          /></svg
+        >MapleGuessr</strong
+      >
+      <nav><button id="daily">Daily</button><button id="practice">Endless</button></nav>
+      <button id="help" aria-label="How to play">?</button>
+    </header>
+    <main>
+      <div id="warning" role="alert"></div>
+      <section id="hud"></section>
+      <section id="play">
+        <div id="result" aria-live="polite">Opening the equipment bag…</div>
+        <form id="guess">
+          <div class="field">
+            <input
+              id="query"
+              aria-label="Search all equipment"
+              role="combobox"
+              aria-autocomplete="list"
+              aria-controls="list"
+              aria-expanded="false"
+              placeholder="Search all gear…"
+              autocomplete="off"
+              spellcheck="false"
+            />
+            <div id="list" role="listbox" hidden></div>
+          </div>
+          <button class="primary">Guess</button>
+        </form>
+        <div role="status" id="message"></div>
+        <div id="tools"></div>
+        <div id="bag"></div>
+        <div id="history"></div>
+      </section>
+      <footer id="foot"></footer>
+    </main>
+    <dialog id="rules">
+      <form method="dialog"><button aria-label="Close">×</button></form>
+      <h2>Equipment expedition</h2>
+      <p>
+        Find five pieces of Classic gear. Each answer is in the bag. Click a candidate to fill in
+        its name or search the entire catalog for a comparison. Enter submits the highlighted item.
+        Use ↑ ↓ to change it or Esc to close.
       </p>
-    </div>
-  </div>
-</div>
-
-<!-- Settings Modal -->
-<div id="settings-modal" class="modal hidden" aria-hidden="true">
-  <div class="modal-content" role="dialog" aria-label="Settings">
-    <div class="modal-header">
-      <span>Settings</span>
-      <button id="settings-close" class="icon-btn" aria-label="Close settings">✕</button>
-    </div>
-    <label class="setting-row">
-      <span>Abbreviate class names</span>
-      <input type="checkbox" id="setting-abbrev" checked>
-    </label>
-    <label class="setting-row">
-      <span>Show hints</span>
-      <input type="checkbox" id="setting-hints" checked>
-    </label>
-  </div>
-</div>
-
-<script src="js/main.js"></script>
-</body>
+      <p>
+        You have six tries per item. The bag grows from 12 to 64 items. Every guess rules out items
+        that would give different clues. Colors and variants are separate answers. If identical
+        clues leave several variants, look for the free name clue.
+      </p>
+      <p>
+        <b>✓ Match</b> · Same value or at least one identical source.<br />
+        <b>≈ Close</b> · Within 5 levels, overlapping classes, same family (weapon or armor
+        including accessories), or same source type.<br />
+        <b>↑ ↓</b> · Answer is higher or lower than the exact equip level shown. All classes
+        overlaps any job.<br />
+        <b>× Different</b> · No match. <b>? Unknown</b> · Either record lacks verified data.
+      </p>
+      <p>
+        Earn one coin the first time each column matches or comes close per round. Coins carry
+        through the run. Spend three to reveal the first letter once per round.
+      </p>
+      <p>
+        A first try earns 1,000 points. Each miss costs 100 and a hint costs 150. Six misses score
+        zero and reset your streak. Finish all five to see your total.
+      </p>
+      <p>
+        Daily changes at midnight UTC. Endless lets you replay with fresh bags. Progress stays in
+        this browser.
+      </p>
+    </dialog>
+  </body>
 </html>

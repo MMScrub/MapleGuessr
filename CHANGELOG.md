@@ -1,10 +1,8 @@
 # Changelog
-All notable changes to this project will be documented in this file.
 
-The format is based on *Keep a Changelog*,
-and this project adheres to semantic versioning (pre-1.0).
+## Expedition · 2026-12-28
 
----
+Replaced the MapleLegends catalog with reviewed Classic World equipment. Added five-round runs, clue filtering, coin hints, daily snapshots and keyboard search.
 
 ## [0.3.2] – 2026-02-08
 ### Added
