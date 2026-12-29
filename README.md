@@ -26,6 +26,6 @@ The first ✓ or ≈ in each column earns one coin per round. Once per round, sp
 
 **Daily** resets at midnight UTC. **Endless** gives you fresh runs whenever you want. This browser saves your progress separately for each mode.
 
-Created by Jacob ([@MMScrub](https://github.com/MMScrub)). Playtested by @lynerd.
+Created by Jacob ([@MMScrub](https://github.com/MMScrub)).
 
 [Local setup, equipment sources and credits](tools/README.md) · [Changelog](CHANGELOG.md)
