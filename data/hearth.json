@@ -1,0 +1,19 @@
+[
+  {"nia":5701,"name":"Manhole Cover","level":30,"job":9,"category":"Shield","slots":7,"source":"Drop: Ligator"},
+  {"nia":5702,"name":"Kaiser","level":45,"job":1,"category":"One-Handed Axe","slots":7,"source":"Drop: Copper Drake"},
+  {"nia":5703,"name":"Iron Truncheon","level":45,"job":1,"category":"One-Handed Blunt Weapon","slots":7,"source":"Drop: Aqumander"},
+  {"nia":5704,"name":"Bardiche","level":45,"job":1,"category":"Two-Handed Axe","slots":7,"source":"Drop: Cold Eye"},
+  {"nia":5705,"name":"Spiked Mace","level":45,"job":1,"category":"Two-Handed Blunt","slots":7,"source":"Drop: Mummydog"},
+  {"nia":5706,"name":"Heavenpiercer","level":45,"job":1,"category":"Spear","slots":7,"source":"Drop: Wraith"},
+  {"nia":5707,"name":"Ascetic Path","level":45,"job":1,"category":"Pole Arm","slots":7,"source":"Drop: Drake"},
+  {"nia":5711,"name":"Rudolph's Horn","level":10,"job":0,"category":"Hat","slots":7,"source":"Quest: Find the Lost Rudolph (seasonal)"},
+  {"gid":1032024,"name":"Firefly Earrings","source":"Drop: Darkwood (The Road Home)"},
+  {"gid":1002213,"name":"Blossom Antennae","source":"PQ: Zelya’s Magic Box (The Road Home)"},
+  {"gid":1002214,"name":"Moonlight Antennae","source":"PQ: Zelya’s Magic Box (The Road Home)"},
+  {"gid":1002215,"name":"Sprout Antennae","source":"PQ: Zelya’s Magic Box (The Road Home)"},
+  {"gid":1002216,"name":"Moss Antennae","source":"PQ: Zelya’s Magic Box (The Road Home)"},
+  {"gid":1312005,"name":"Fireman's Axe","source":"Craft: Weaponcrafting Lv 6"},
+  {"gid":1322013,"name":"War Hammer","source":"Craft: Weaponcrafting Lv 6"},
+  {"gid":1312007,"name":"Blue Counter","source":"Craft: Weaponcrafting Lv 8"},
+  {"gid":1322016,"name":"Jacker","source":"Craft: Weaponcrafting Lv 8"}
+]

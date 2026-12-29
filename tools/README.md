@@ -20,3 +20,15 @@ The catalog covers a verified subset of Classic gear. Items may have additional 
 ## Attribution
 
 Catalog data adapted from Bromelda's MapleStory Classic Database, Club FM and [MapleClassic Wiki](https://mapleclassic.wiki), with availability checks from NiaMeowDB. The adapted data is shared under [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/). MapleStory belongs to Nexon.
+
+## Hearth and Hollow
+
+[Nexon’s December notes](https://www.nexon.com/maplestory/news/update/49578/december-update-hearth-and-hollow-patch-notes) and [NiaDB’s summary](https://meowdb.com/msclassic/news/december-update-hearth-and-hollow-patch-notes) are the release references for `data/hearth.json`. The seven new weapons/shield records lack positive IDs in Bromelda. They use the negative of the NiaDB item page number as a local key, as does the seasonal hat. These are never game IDs. For example, -5701 means [Manhole Cover](https://meowdb.com/msclassic/item-db/5701). The import stops if a later release supplies an upstream ID so the saved key can be preserved deliberately.
+
+Monster sources were checked against the community-confirmed NiaDB listings reported by MapleStory Classic for [Manhole Cover](https://maplestory-classic.com/items/manhole-cover), [Kaiser](https://maplestory-classic.com/items/kaiser), [Iron Truncheon](https://maplestory-classic.com/items/iron-truncheon), [Bardiche](https://maplestory-classic.com/items/bardiche), [Spiked Mace](https://maplestory-classic.com/items/spiked-mace), [Heavenpiercer](https://maplestory-classic.com/items/heavenpiercer) and [Drake](https://maplestory-classic.com/monsters/drake). The party quest rewards and the level 6 and 8 crafting recipes come from Nexon's notes. Rudolph's Horn is permanent gear from a seasonal quest.
+
+The second fixed schedule starts 2026-12-30 at 00:00 UTC. Keep both daily JSON files immutable. New items become searchable on reload, while existing boards retain their original targets, guesses and clue values.
+
+## Icons
+
+`js/icons.mjs` draws local category icons with name-based colors. To override one with supplied artwork, place a transparent 32×32 PNG in `icons/<pool id>.png` and add its numeric key to the custom set. The same renderer is used for the bag, suggestions, guesses and answer.

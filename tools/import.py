@@ -29,6 +29,15 @@ def convert(folder, review):
             sources[reward['item']].append((quest['id'], 'Quest: '+quest['name']))
     result = []
     extra = read(ROOT/'data','supplement')
+    review = dict(review)
+    patch = read(ROOT/'data', 'hearth')
+    for item in patch:
+        if 'gid' in item:
+            key = str(item['gid'])
+            if key in review or key in extra:
+                raise ValueError(f'Reconcile duplicate patch item {key}')
+            review[key] = [item['name'], ['hearth']]
+            extra[key] = ['hearth', item['source']]
     names = Counter(g['name'].casefold() for g in gear)
     for gid, g in sorted(unique(gear,'gid').items()):
         row = review.get(str(gid))
@@ -64,11 +73,24 @@ def convert(folder, review):
             group='Weapon' if g['slot']=='weapon' else 'Armor',
             category=i['category'],slots=slots,
             sources=verified or None))
+    # Negative keys identify NiaDB records. Never join the shared gid 0.
+    for item in patch:
+        if 'nia' not in item:
+            continue
+        name = item['name']
+        matches = [g for g in gear if g['name'].casefold() == name.casefold()]
+        if len(matches) > 1 or any(g['gid'] or g['level'] != item['level'] for g in matches):
+            raise ValueError(f'Review new upstream ID or ambiguous record for {name}')
+        group = 'Armor' if item['category'] in ('Shield', 'Hat') else 'Weapon'
+        result.append(dict(id=-item['nia'],name=name,level=item['level'],job=item['job'],
+            group=group,category=item['category'],slots=item['slots'],sources=[item['source']]))
+    if len(unique(result,'id')) != len(result) or len(unique(result,'name')) != len(result):
+        raise ValueError('Duplicate item in the merged catalog')
     return result
 
 if __name__ == '__main__':
     pool = convert(Path(sys.argv[1]),read(ROOT/'data','review'))
-    missing = set(read(ROOT/'data','daily-v1')) - {i['id'] for i in pool}
+    missing = set(read(ROOT/'data','daily-v1') + read(ROOT/'data','daily-v2')) - {i['id'] for i in pool}
     if missing:
         sys.exit(f'Daily schedule would lose IDs {sorted(missing)}. Pool unchanged.')
     if len(pool)<68:

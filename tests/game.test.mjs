@@ -109,3 +109,43 @@ test('existing trade saves keep their answers, guesses and new slot values', () 
   migrated.pool[0].slots = -1
   assert.equal(restore(JSON.stringify(migrated), day, pool), undefined)
 })
+
+import { rotation } from '../js/game.mjs'
+import { icon, symbol } from '../js/icons.mjs'
+
+test('every catalog entry has a local icon and variants can differ', () => {
+  for (const i of pool) {
+    assert.ok(symbol(i), i.name)
+    assert.match(icon(i), /gear-icon/)
+  }
+  assert.notEqual(icon(find('Moonlight Antennae')), icon(find('Moss Antennae')))
+})
+test('December equipment has unique keys and verified sources', () => {
+  const patch = read('hearth')
+  assert.equal(patch.length, 17)
+  for (const i of patch) {
+    const item = find(i.name)
+    assert.equal(item.id, i.gid ?? -i.nia)
+    assert.ok(item.sources.includes(i.source))
+    assert.equal(item.slots, i.slots ?? (i.name === 'Firefly Earrings' ? 5 : 7))
+  }
+  assert.equal(find('Manhole Cover').job, 9)
+  assert.equal(find('Kaiser').job, 1)
+})
+test('old daily boards stay fixed and the new schedule includes the patch', () => {
+  const v2 = read('daily-v2')
+  const before = '2026-12-29'
+  const after = '2026-12-30'
+  const original = pool.filter((i) => deck.includes(i.id))
+  assert.deepEqual(
+    makeRun(pool, rotation(before, deck, v2), before).rounds,
+    makeRun(original, deck, before).rounds,
+  )
+  assert.deepEqual(new Set(v2), new Set(pool.map((i) => i.id)))
+  const s = makeRun(pool, rotation(after, deck, v2), after)
+  assert.deepEqual(
+    s.rounds.map((r) => r.target),
+    v2.slice(0, 5),
+  )
+  assert.ok(s.rounds.some((r) => !deck.includes(r.target)))
+})

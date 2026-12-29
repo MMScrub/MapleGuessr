@@ -470,3 +470,50 @@ dialog::backdrop {
     cursor: text;
   }
 }
+
+.gear-icon {
+  display: inline-block;
+  width: 38px;
+  height: 38px;
+  flex: none;
+  background: #f8efda center / 32px 32px no-repeat;
+  border: 1px solid #d1b388;
+  border-radius: 7px;
+  box-shadow: inset 0 2px 3px #633a181f;
+  image-rendering: pixelated;
+}
+#bag button,
+[role='option'],
+article strong,
+.reveal h1 {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+#bag button > span:last-child,
+[role='option'] > span:last-child {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+[role='option'] small {
+  display: block;
+}
+.reveal h1 {
+  justify-content: center;
+}
+@media (max-width: 540px) {
+  #bag button {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 5px;
+  }
+  #bag .gear-icon {
+    align-self: center;
+  }
+  #bag {
+    max-height: 52dvh;
+  }
+  article strong {
+    font-size: 16px;
+  }
+}

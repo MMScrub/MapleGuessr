@@ -53,6 +53,13 @@ export function compare(g, t) {
   ]
 }
 
+export function rotation(day, original, hearth) {
+  const start = '2026-12-30'
+  if (day === 'practice' || day < start) return original
+  const shift = (Math.floor(Date.parse(start) / 86400000) * 5) % hearth.length
+  return [...hearth.slice(-shift), ...hearth.slice(0, -shift)]
+}
+
 export function makeRun(pool, deck, day) {
   const ids = pool.map((i) => i.id)
   const valid = new Set(ids)
@@ -73,7 +80,9 @@ export function makeRun(pool, deck, day) {
     return list.splice(Math.floor((seed / 4294967296) * list.length), 1)[0]
   }
   const rounds = sizes.map((size, r) => {
-    const bag = ids.filter((id) => !targets.includes(id)).sort((a, b) => a - b)
+    const bag = (daily && deck.length >= 69 ? deck : ids)
+      .filter((id) => !targets.includes(id))
+      .sort((a, b) => a - b)
     if (!daily) targets.push(pick(bag))
     const board = [targets[r]]
     while (board.length < size) board.push(pick(bag))

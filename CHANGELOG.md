@@ -1,5 +1,11 @@
 # Changelog
 
+## Equipment and icons · 2026-12-28
+
+- Added 17 pieces of Classic World gear, bringing the catalog to 391. Look for Manhole Cover, Kaiser, Firefly Earrings and the four Antennae variants.
+- Added original pixel icons to the bag, search suggestions, guess history and answer reveal. Individual items can use a custom PNG matched by item ID.
+- The new Daily rotation starts December 30, 2026 at 00:00 UTC. New Endless runs use the expanded catalog right away. Rounds already in progress keep their answers, guesses and clues.
+
 ## Expedition · 2026-12-28
 
 ### Added

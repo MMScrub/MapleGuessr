@@ -1,4 +1,14 @@
-import { act, classes, inspect, makeRun, normalize, restore, search } from './game.mjs?v=exp2'
+import { icon } from './icons.mjs?v=hearth1'
+import {
+  rotation,
+  act,
+  classes,
+  inspect,
+  makeRun,
+  normalize,
+  restore,
+  search,
+} from './game.mjs?v=hearth1'
 
 const $ = (id) => document.getElementById(id)
 const esc = (value) =>
@@ -15,6 +25,7 @@ function storage(key, value) {
 }
 let pool,
   deck,
+  hearth,
   run,
   mode,
   state,
@@ -33,7 +44,11 @@ const fields = (i) => [
 function start(which, fresh = false) {
   mode = which
   const day = mode === 'daily' ? date() : 'practice'
-  run = (!fresh && restore(storage(mode), day, pool)) || makeRun(pool, deck, day)
+  run =
+    (!fresh && restore(storage(mode), day, pool)) || makeRun(pool, rotation(day, deck, hearth), day)
+  // Allow new guesses without changing an existing board or its saved clues.
+  const savedIds = new Set(run.pool.map((i) => i.id))
+  run.pool = run.pool.concat(pool.filter((i) => !savedIds.has(i.id)))
   openBag = true
   storage('mode', mode)
   draw()
@@ -56,7 +71,7 @@ function suggest() {
   list.innerHTML = options
     .map(
       (i, k) =>
-        `<div role="option" id="opt${k}" data-option="${k}"><b>${esc(i.name)}</b> <small>Lv ${i.level} · ${esc(i.category)}</small></div>`,
+        `<div role="option" id="opt${k}" data-option="${k}">${icon(i)}<span><b>${esc(i.name)}</b> <small>Lv ${i.level} · ${esc(i.category)}</small></span></div>`,
     )
     .join('')
   list.hidden = false
@@ -112,7 +127,7 @@ $('guess').onsubmit = (e) => {
   } else $('next').focus()
 }
 function row({ item, marks }) {
-  return `<article><strong>${esc(item.name)}</strong>${fields(item)
+  return `<article><strong>${icon(item)}${esc(item.name)}</strong>${fields(item)
     .map((v, k) => {
       const m = marks[k],
         tone = m === '✓' ? 'yes' : m.includes('≈') ? 'near' : m === '?' ? 'unknown' : 'miss'
@@ -126,7 +141,7 @@ function drawBag() {
     ? left
         .map(
           (i) =>
-            `<button data-id="${i.id}">${esc(i.name)}<small>Lv ${i.level} · ${esc(i.category)} · ${esc(classes(i.job))}</small></button>`,
+            `<button data-id="${i.id}">${icon(i)}<span>${esc(i.name)}<small>Lv ${i.level} · ${esc(i.category)} · ${esc(classes(i.job))}</small></span></button>`,
         )
         .join('')
     : ''
@@ -191,7 +206,7 @@ function draw() {
       recap +
       ' (* hint)'
     $('result').innerHTML =
-      `<div class="reveal"><small>${won ? 'FOUND IN ' + rows.length + ' / 6  ·  +' + points + ' PTS' : 'OUT OF GUESSES'}</small><h1>${esc(answer.name)}</h1>
+      `<div class="reveal"><small>${won ? 'FOUND IN ' + rows.length + ' / 6  ·  +' + points + ' PTS' : 'OUT OF GUESSES'}</small><h1>${icon(answer)}${esc(answer.name)}</h1>
       <p>Lv ${answer.level} · ${esc(fields(answer).slice(1, 3).join(' · '))} · Upgrade slots: ${fields(answer)[3]}</p>
       <p>${esc(fields(answer)[4])}</p><p>${esc(lesson)}</p>
       ${end ? `<h2>Run complete · ${wins}/5 found · ${score}/5,000 pts</h2><p>Personal best · ${best}</p><button id="share">Copy results</button><p>${state.rounds.map((x) => esc(x.answer.name) + ' (+' + x.points + ')').join(' · ')}</p>` : ''}
@@ -247,14 +262,15 @@ function draw() {
 }
 $('help').onclick = () => $('rules').showModal()
 async function load(name) {
-  const response = await fetch('data/' + name + '.json?v=exp2', { cache: 'no-cache' })
+  const response = await fetch('data/' + name + '.json?v=hearth1', { cache: 'no-cache' })
   if (!response.ok) throw Error(name)
   return response.json()
 }
-Promise.all([load('pool'), load('daily-v1')])
+Promise.all([load('pool'), load('daily-v1'), load('daily-v2')])
   .then((data) => {
     pool = data[0]
     deck = data[1]
+    hearth = data[2]
     start(storage('mode') === 'practice' ? 'practice' : 'daily')
     $('daily').onclick = () => start('daily')
     $('practice').onclick = () => start('practice')
