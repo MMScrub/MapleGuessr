@@ -19,6 +19,7 @@
 - Completed rounds survive reloads and reject extra guesses. Invalid saves no longer block startup.
 - Earlier Expedition saves keep their bags, guesses and purchased hints when switching to upgrade slots.
 - Missing source information now shows a question mark and earns no match credit.
+- Versioned the game scripts, styles and equipment data so returning players get matching files after an update.
 
 ## [0.3.2] – 2026-02-08
 ### Added

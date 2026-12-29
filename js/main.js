@@ -1,4 +1,4 @@
-import { act, classes, inspect, makeRun, normalize, restore, search } from './game.mjs'
+import { act, classes, inspect, makeRun, normalize, restore, search } from './game.mjs?v=exp2'
 
 const $ = (id) => document.getElementById(id)
 const esc = (value) =>
@@ -247,7 +247,7 @@ function draw() {
 }
 $('help').onclick = () => $('rules').showModal()
 async function load(name) {
-  const response = await fetch('data/' + name + '.json', { cache: 'no-cache' })
+  const response = await fetch('data/' + name + '.json?v=exp2', { cache: 'no-cache' })
   if (!response.ok) throw Error(name)
   return response.json()
 }
