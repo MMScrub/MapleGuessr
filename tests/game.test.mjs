@@ -19,7 +19,7 @@ test('Classic pool and Forgotten Hollow additions', () => {
   assert.equal(search(pool, 'cromii')[0].name, 'Cromi')
 })
 test('unknown is never a match, level boundary is inclusive', () => {
-  const i = { ...pool[0], sources: null, trade: null }
+  const i = { ...pool[0], sources: null, slots: null }
   assert.deepEqual(compare(i, i).slice(3), ['?', '?'])
   assert.equal(compare(i, { ...i, sources: [] })[4], '?')
   assert.equal(compare(i, { ...i, level: i.level + 5 })[0], '≈↑')
@@ -85,4 +85,27 @@ test('every scheduled answer stays deducible after guesses', () => {
     }
     assert.equal(inspect(s).wins, 5)
   }
+})
+test('slots use the answer direction and distinguish zero from missing', () => {
+  const item = (slots) => ({ ...pool[0], slots })
+  assert.equal(compare(item(0), item(5))[3], '↑')
+  assert.equal(compare(item(10), item(7))[3], '↓')
+  assert.equal(compare(item(0), item(0))[3], '✓')
+  assert.equal(compare(item(0), item(null))[3], '?')
+  assert.equal(compare(item(undefined), item(7))[3], '?')
+  assert.equal(find('Black Dragon Robe').slots, 10)
+  assert.equal(find('Black Huntress Pants').slots, 7)
+})
+test('existing trade saves keep their answers, guesses and new slot values', () => {
+  const s = run()
+  act(s, s.rounds[0].target)
+  const old = structuredClone(s)
+  old.version = 1
+  old.pool = old.pool.map(({ slots, ...item }) => ({ ...item, trade: null }))
+  const migrated = restore(JSON.stringify(old), day, pool)
+  assert.deepEqual(migrated.rounds, s.rounds)
+  assert.deepEqual(migrated.pool, s.pool)
+  assert.ok(inspect(migrated).won)
+  migrated.pool[0].slots = -1
+  assert.equal(restore(JSON.stringify(migrated), day, pool), undefined)
 })

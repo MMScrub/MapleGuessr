@@ -42,7 +42,13 @@ export function compare(g, t) {
     d === 0 ? '✓' : (Math.abs(d) <= 5 ? '≈' : '') + (d > 0 ? '↑' : '↓'),
     g.job === t.job ? '✓' : !g.job || !t.job || g.job & t.job ? '≈' : '×',
     g.category === t.category ? '✓' : g.group === t.group ? '≈' : '×',
-    g.trade == null || t.trade == null ? '?' : g.trade === t.trade ? '✓' : '×',
+    g.slots == null || t.slots == null
+      ? '?'
+      : g.slots === t.slots
+        ? '✓'
+        : g.slots < t.slots
+          ? '↑'
+          : '↓',
     sourceMatch(g.sources, t.sources),
   ]
 }
@@ -73,12 +79,12 @@ export function makeRun(pool, deck, day) {
     while (board.length < size) board.push(pick(bag))
     return { target: targets[r], board: board.sort((a, b) => a - b), guesses: [], hint: false }
   })
-  return { version: 1, day, pool, rounds, index: 0 }
+  return { version: 2, day, pool, rounds, index: 0 }
 }
 
 export function inspect(run) {
   const byId = new Map(run.pool.map((i) => [i.id, i]))
-  let coins = 0,
+  let coins = run.credit ?? 0,
     score = 0,
     streak = 0,
     wins = 0
@@ -135,11 +141,22 @@ export function act(run, action) {
 }
 
 // Replay the recorded moves so scores and completed rounds always agree.
-export function restore(raw, day) {
+export function restore(raw, day, catalog = []) {
   try {
     const s = JSON.parse(raw)
+    // Keep previous boards and guesses. Only fill the new clue by stable equipment ID.
+    const migrating = s.version === 1
+    if (migrating) {
+      const slots = new Map(catalog.map((i) => [i.id, i.slots]))
+      if (!slots.size) return
+      for (const i of s.pool) {
+        i.slots = slots.get(i.id) ?? null
+        delete i.trade
+      }
+      s.version = 2
+    }
     if (
-      s.version !== 1 ||
+      s.version !== 2 ||
       s.day !== day ||
       !Number.isInteger(s.index) ||
       s.index < 0 ||
@@ -157,7 +174,7 @@ export function restore(raw, day) {
         !Number.isInteger(i.job) ||
         !Number.isInteger(i.level) ||
         ![i.name, i.category, i.group].every((x) => typeof x === 'string' && x.length) ||
-        ![true, false, null].includes(i.trade) ||
+        !(i.slots === null || (Number.isSafeInteger(i.slots) && i.slots >= 0)) ||
         !(
           i.sources === null ||
           (Array.isArray(i.sources) && i.sources.every((x) => typeof x === 'string'))
@@ -185,6 +202,13 @@ export function restore(raw, day) {
         return
     }
     if (new Set(s.rounds.map((r) => r.target)).size !== 5) return
+    // Honor hints already bought with a trade match before the switch to slots.
+    if (migrating) {
+      delete s.credit
+      s.credit = Math.max(0, ...inspect(s).rounds.map((r) => -r.coins))
+    }
+    if (s.credit !== undefined && (!Number.isInteger(s.credit) || s.credit < 0 || s.credit > 5))
+      return
     const states = inspect(s).rounds
     if (states.some((r, n) => r.coins < 0 || (n < s.index && !r.done))) return
     return s

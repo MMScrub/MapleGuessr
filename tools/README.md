@@ -1,0 +1,22 @@
+# Running MapleGuessr locally
+
+From the repository root, run `python -m http.server 8000` and open http://localhost:8000. The site is plain HTML, CSS, and JavaScript. Run the tests with `node --test tests/game.test.mjs`.
+
+## Daily schedule and saves
+
+Daily resets at midnight UTC. The day number selects five consecutive IDs in `data/daily-v1.json`. Keep that list fixed when importing gear. For a new rotation, publish a new version with an explicit UTC start date. Each browser saves a snapshot of the pool, bags and guesses. The old MapleLegends saves are left untouched and ignored. Endless uses separate progress. Version 1 expedition saves keep their boards and guesses when they move to version 2. The game looks up upgrade slots by equipment ID and grants enough credit to cover any hints already purchased.
+
+## Updating the catalog
+
+Use the [Classic database](https://github.com/Bromelda/maplestory-classic-database/tree/main/data) files from the same revision. Run `python tools/import.py ../maplestory-classic-database/data`, then review the diff and run the tests.
+
+1. Match gear.json to items.json by unique positive gid. Check the name and equip level. The item's string id connects monsters.json and quests.json. Shops and recipes are on the item itself. Duplicate names or IDs require review. Upgrade slots come from `gear.json` → `stats.SLOTS`. The importer accepts nonnegative integers, including zero.
+2. Check availability against [NiaMeowDB equipment](https://meowdb.com/msclassic/item-db/equipment). Add the gid to `data/review.json` with its exact name, confirmed monster IDs, NPC IDs, quest IDs or craft disciplines. Only use the marker "released" with separate evidence of availability and no verified source. Missing slot counts or source information stay null.
+3. Check [NPC stock](https://meowdb.com/msclassic/npc-shops) and [recipe unlocks](https://meowdb.com/msclassic/crafting). The current craft cap is 9. Counted drops require positive rates and kill counts. Event and unconfirmed quests are excluded. Reviewed rewards include Lucas's Reply, Biggs's Collection of Items and [John's quests](https://meowdb.com/msclassic/guides/jump-quests).
+4. Record independently confirmed gaps in `data/supplement.json`. This covers [Forgotten Hollow](https://meowdb.com/msclassic/guides/forgotten-hollow-the-new-endgame-area) drops and Torin's stock, plus [Cromi from Malady](https://meowdb.com/msclassic/forum/guides/Grummash/cleric-meso-management-guide). Recheck those entries when the upstream tables change.
+
+The catalog covers a verified subset of Classic gear. Items may have additional sources. The importer leaves the current pool in place if a daily ID is missing or fewer than 68 items pass review. Armor includes shields and earrings. Different colors are separate IDs. No level ranges are inferred.
+
+## Attribution
+
+Catalog data adapted from Bromelda's MapleStory Classic Database, Club FM and [MapleClassic Wiki](https://mapleclassic.wiki), with availability checks from NiaMeowDB. The adapted data is shared under [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/). MapleStory belongs to Nexon.

@@ -446,3 +446,27 @@ dialog::backdrop {
     padding: 8px 4px;
   }
 }
+
+@media (pointer: fine) {
+  html,
+  body,
+  button,
+  button:disabled,
+  [role='option'],
+  dialog,
+  dialog::backdrop {
+    cursor:
+      url(cursor.png) 3 1,
+      auto;
+  }
+  html.pressed,
+  html.pressed *,
+  html.pressed dialog::backdrop {
+    cursor:
+      url(pressed.png) 3 1,
+      auto;
+  }
+  input {
+    cursor: text;
+  }
+}

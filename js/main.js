@@ -3,7 +3,7 @@ import { act, classes, inspect, makeRun, normalize, restore, search } from './ga
 const $ = (id) => document.getElementById(id)
 const esc = (value) =>
   String(value).replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;')
-const labels = ['Equip level', 'Class', 'Category', 'Tradable', 'Dropped by / source']
+const labels = ['Equip level', 'Class', 'Category', 'Upgrade slots', 'Dropped by / source']
 const date = () => new Date().toISOString().slice(0, 10)
 function storage(key, value) {
   try {
@@ -27,13 +27,13 @@ const fields = (i) => [
   i.level,
   classes(i.job),
   i.category,
-  i.trade == null ? 'Unknown' : i.trade ? 'Yes' : 'No',
+  i.slots ?? 'Unknown',
   i.sources?.join(' · ') || 'Unknown',
 ]
 function start(which, fresh = false) {
   mode = which
   const day = mode === 'daily' ? date() : 'practice'
-  run = (!fresh && restore(storage(mode), day)) || makeRun(pool, deck, day)
+  run = (!fresh && restore(storage(mode), day, pool)) || makeRun(pool, deck, day)
   openBag = true
   storage('mode', mode)
   draw()
@@ -192,7 +192,7 @@ function draw() {
       ' (* hint)'
     $('result').innerHTML =
       `<div class="reveal"><small>${won ? 'FOUND IN ' + rows.length + ' / 6  ·  +' + points + ' PTS' : 'OUT OF GUESSES'}</small><h1>${esc(answer.name)}</h1>
-      <p>Lv ${answer.level} · ${esc(fields(answer).slice(1, 3).join(' · '))} · Tradable: ${fields(answer)[3]}</p>
+      <p>Lv ${answer.level} · ${esc(fields(answer).slice(1, 3).join(' · '))} · Upgrade slots: ${fields(answer)[3]}</p>
       <p>${esc(fields(answer)[4])}</p><p>${esc(lesson)}</p>
       ${end ? `<h2>Run complete · ${wins}/5 found · ${score}/5,000 pts</h2><p>Personal best · ${best}</p><button id="share">Copy results</button><p>${state.rounds.map((x) => esc(x.answer.name) + ' (+' + x.points + ')').join(' · ')}</p>` : ''}
       <button class="primary" id="next">${end ? (mode === 'daily' ? 'Play endless' : 'Play again') : 'Next round →'}</button></div>`
@@ -266,3 +266,11 @@ Promise.all([load('pool'), load('daily-v1')])
     console.error(error)
     $('result').textContent = 'Could not load Classic equipment. Refresh to try again.'
   })
+
+const pressed = (value) => document.documentElement.classList.toggle('pressed', value)
+window.addEventListener('pointerdown', (e) => {
+  if (e.pointerType === 'mouse' && e.button === 0) pressed(true)
+})
+for (const event of ['pointerup', 'pointercancel', 'blur', 'dragend']) {
+  window.addEventListener(event, () => pressed(false))
+}

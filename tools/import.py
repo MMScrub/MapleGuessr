@@ -34,7 +34,7 @@ def convert(folder, review):
         row = review.get(str(gid))
         if not row:
             continue
-        name, allowed, *trade = row
+        name, allowed, *_ = row
         i = by_gid.get(gid)
         if (not 1000000 <= gid < 2000000 or not i or i['type'] != 'Equip'
             or by_id.get(i['id']) is not i or names[name.casefold()] != 1
@@ -57,10 +57,12 @@ def convert(folder, review):
         if not verified and 'released' not in allowed:
             print('No current release evidence:',gid,name,file=sys.stderr)
             continue
-        flag = trade[0][1] if trade else None
+        slots = (g.get('stats') or {}).get('SLOTS')
+        if type(slots) is not int or slots < 0:
+            slots = None
         result.append(dict(id=gid,name=name,level=g['level'],job=g['job'],
             group='Weapon' if g['slot']=='weapon' else 'Armor',
-            category=i['category'],trade={'Tradeable':True,'Untradeable':False}.get(flag),
+            category=i['category'],slots=slots,
             sources=verified or None))
     return result
 
@@ -73,4 +75,4 @@ if __name__ == '__main__':
         sys.exit('Too few items. Pool unchanged.')
     (ROOT/'data/pool.json').write_text('[\n'+',\n'.join(json.dumps(i, separators=(',',':')) for i in pool)+'\n]\n')
     print(len(pool),Counter(i['group'] for i in pool),Counter(s.split(':')[0] for i in pool for s in i['sources'] or []))
-    print('Known trade flags:',sum(i['trade'] is not None for i in pool))
+    print('Known upgrade slots:',sum(i['slots'] is not None for i in pool))
