@@ -1,5 +1,13 @@
 # Changelog
 
+## Bag, hints and sharing · 2026-12-29
+
+- The bag removes guesses and filters by level direction only. Use the five-level clue, class, category, upgrade slots and source to narrow the choices yourself.
+- Combined acquisition clues into one source tile.
+- Replaced the first-letter hint with an alphabetical split. After a miss with at least six items left, spend three coins and 150 points to keep the half containing the answer. You can buy it once per round, and at least three items remain immediately after purchase.
+- The free name clue appears only after you guess an item with the same attributes as the answer.
+- Added a spoiler-free results card with five rows of six squares and a bulb for each round where you bought a hint.
+
 ## Item artwork and source clues · 2026-12-29
 
 - Added Classic World item icons for 377 of the 391 items. The other 14 show their names and details. A broken image no longer leaves an empty frame.

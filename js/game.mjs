@@ -127,7 +127,20 @@ export function inspect(run) {
     const done = won || rows.length === 6
     const found = new Set()
     let left = r.board.map((id) => byId.get(id))
-    for (const row of rows) {
+    // Keep the exact deduction set separate from the player's level-filtered bag.
+    let bag = left
+    let hintText = ''
+    for (const [index, row] of rows.entries()) {
+      const direction = Math.sign(answer.level - row.item.level)
+      bag = bag.filter((i) => i.id !== row.item.id && Math.sign(i.level - row.item.level) === direction)
+      if (r.hintAt === index + 1) {
+        if (bag.length < 6 || row.item.id === r.target) throw Error('Invalid hint')
+        const sorted = bag.slice().sort((a, b) => a.name < b.name ? -1 : a.name > b.name ? 1 : a.id - b.id)
+        const mid = Math.floor(sorted.length / 2)
+        const first = sorted.indexOf(answer) < mid
+        bag = first ? sorted.slice(0, mid) : sorted.slice(mid)
+        hintText = first ? 'First half of the bag (A–Z)' : 'Second half of the bag (A–Z)'
+      }
       row.earned = 0
       row.marks.forEach((m, k) => {
         if (/[✓≈]/.test(m) && !found.has(k)) {
@@ -143,13 +156,18 @@ export function inspect(run) {
     }
     if (r.hint) {
       coins -= 3
-      left = left.filter((i) => i.name[0] === answer.name[0])
+      if (!r.hintAt) {
+        // Old saves paid for a letter. Keep it working until the round ends.
+        bag = bag.filter((i) => i.name[0] === answer.name[0])
+        hintText = 'First letter: ' + answer.name[0]
+      }
+      left = left.filter((i) => bag.includes(i))
     }
     if (won) wins++
     if (done) streak = won ? streak + 1 : 0
     const points = won ? 1100 - 100 * rows.length - (r.hint ? 150 : 0) : 0
     score += points
-    return { answer, rows, won, done, left, points, coins }
+    return { answer, rows, won, done, left, bag, hintText, points, coins }
   })
   return { coins, score, streak, wins, rounds, ...rounds[run.index] }
 }
@@ -161,7 +179,8 @@ export function act(run, action) {
     if (action !== 'next' || run.index === 4) return false
     run.index++
   } else if (action === 'hint') {
-    if (state.coins < 3 || r.hint) return false
+    if (state.coins < 3 || r.hint || !r.guesses.length || state.bag.length < 6) return false
+    r.hintAt = r.guesses.length
     r.hint = true
   } else {
     if (!run.pool.some((i) => i.id === action) || r.guesses.includes(action)) return false
@@ -235,6 +254,8 @@ export function restore(raw, day, catalog = []) {
           (id, j) => !ids.has(id) || (id === r.target && j !== r.guesses.length - 1),
         ) ||
         typeof r.hint !== 'boolean' ||
+        (r.hintAt !== undefined && (!r.hint || !Number.isInteger(r.hintAt) ||
+          r.hintAt < 1 || r.hintAt > 5 || r.hintAt > r.guesses.length)) ||
         (n > s.index && (r.guesses.length || r.hint))
       )
         return
@@ -253,4 +274,21 @@ export function restore(raw, day, catalog = []) {
   } catch {
     return
   }
+}
+
+export function shareCard(day, { rounds, score, wins }) {
+  const title = day === 'practice' ? 'Endless' : day
+  const lines = rounds.map(({ rows, won, hintText }) => {
+    const tiles = rows.map(({ marks }, index) => {
+      if (index === rows.length - 1) return won ? '🟩' : '🟥'
+      return marks.some((m) => /[✓≈]/.test(m)) ? '🟨' : '⬛'
+    })
+    return tiles.join('') + '⬜'.repeat(6 - tiles.length) + (hintText ? ' 💡' : '')
+  })
+  return [
+    '🍁 MapleGuessr · ' + title,
+    wins + '/5 found · ' + score.toLocaleString('en-US') + ' pts',
+    ...lines,
+    'https://mmscrub.github.io/MapleGuessr/',
+  ].join('\n')
 }

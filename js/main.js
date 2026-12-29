@@ -1,6 +1,7 @@
-import { icon } from './icons.mjs?v=png2'
+import { icon } from './icons.mjs?v=card1'
 import {
   rotation,
+  shareCard,
   sourceFeedback,
   act,
   classes,
@@ -9,7 +10,7 @@ import {
   normalize,
   restore,
   search,
-} from './game.mjs?v=png2'
+} from './game.mjs?v=card1'
 
 document.addEventListener(
   'error',
@@ -125,30 +126,34 @@ $('guess').onsubmit = (e) => {
     $('message').textContent = 'Already guessed. Try another item.'
     return
   }
-  const previous = state.left.length
+  const previous = state.bag.length
   openBag = false
   draw()
   if (!state.done) {
     const last = state.rows.at(-1)
     $('message').textContent =
-      `${previous - state.left.length} ruled out · ${state.left.length} left · +${last.earned} coins`
+      `${previous - state.bag.length} ruled out · ${state.bag.length} left · +${last.earned} coins`
     input.focus()
   } else $('next').focus()
 }
 function sourcesHTML(item, target) {
-  return sourceFeedback(item.sources, target?.sources)
+  const entries = sourceFeedback(item.sources, target?.sources)
+  const solid = target && entries.every((entry) => entry.tone === entries[0].tone)
+  const methods = entries
     .map(({ label, mark, tone }) => {
       const color = target || tone === 'craft' ? tone : 'neutral'
       const cue = target ? `<b>${mark}</b> ` : ''
       return `<span class="method ${color}">${cue}${esc(label)}</span>`
     })
     .join('')
+  if (!target) return methods
+  const style = solid ? 'solid ' + entries[0].tone : 'mixed'
+  return `<div class="methods ${style}"><small>${labels[4]}</small>${methods}</div>`
 }
 function row({ item, marks }) {
   return `<article><strong>${icon(item)}${esc(item.name)}</strong>${fields(item)
     .map((v, k) => {
-      if (k === 4)
-        return `<div class="methods"><small>${labels[k]}</small>${sourcesHTML(item, state.answer)}</div>`
+      if (k === 4) return sourcesHTML(item, state.answer)
       const m = marks[k],
         tone = m === '✓' ? 'yes' : m.includes('≈') ? 'near' : m === '?' ? 'unknown' : 'miss'
       return `<div class="${tone}"><small>${labels[k]}</small><b>${m}</b> ${esc(v)}</div>`
@@ -156,7 +161,7 @@ function row({ item, marks }) {
     .join('')}</article>`
 }
 function drawBag() {
-  const left = state.left.slice().sort((a, b) => a.level - b.level || a.name.localeCompare(b.name))
+  const left = state.bag.slice().sort((a, b) => a.level - b.level || a.name.localeCompare(b.name))
   $('bag').innerHTML = openBag
     ? left
         .map(
@@ -168,14 +173,14 @@ function drawBag() {
 }
 $('bag').onclick = (e) => {
   const b = e.target.closest('[data-id]')
-  if (b) fill(state.left.find((i) => i.id === +b.dataset.id))
+  if (b) fill(state.bag.find((i) => i.id === +b.dataset.id))
 }
 function draw() {
   state = inspect(run)
   storage(mode, JSON.stringify(run))
   closeList()
   input.value = ''
-  const { answer, rows, won, done, left, points, coins, score, streak, wins } = state
+  const { answer, rows, won, done, bag, hintText, points, coins, score, streak, wins } = state
   const r = run.rounds[run.index],
     end = done && run.index === 4
   for (const key of ['daily', 'practice']) $(key).setAttribute('aria-pressed', mode === key)
@@ -214,22 +219,12 @@ function draw() {
       : ''
     const best = Math.max(score, Math.min(5000, Number(storage('best')) || 0))
     if (end) storage('best', String(best))
-    const recap = state.rounds
-      .map((x) => (x.won ? x.rows.length + (x.points % 100 ? '*' : '') : '×'))
-      .join('  ')
-    const share =
-      'MapleGuessr · ' +
-      (mode === 'daily' ? run.day : 'Endless') +
-      ' · ' +
-      score +
-      '/5000 · ' +
-      recap +
-      ' (* hint)'
+    const share = end ? shareCard(run.day, state) : ''
     $('result').innerHTML =
       `<div class="reveal"><small>${won ? 'FOUND IN ' + rows.length + ' / 6  ·  +' + points + ' PTS' : 'OUT OF GUESSES'}</small><h1>${icon(answer)}${esc(answer.name)}</h1>
       <p>Lv ${answer.level} · ${esc(fields(answer).slice(1, 3).join(' · '))} · Upgrade slots: ${fields(answer)[3]}</p>
       <div class="answer-methods">${sourcesHTML(answer)}</div><p>${esc(lesson)}</p>
-      ${end ? `<h2>Run complete · ${wins}/5 found · ${score}/5,000 pts</h2><p>Personal best · ${best}</p><button id="share">Copy results</button><p>${state.rounds.map((x) => esc(x.answer.name) + ' (+' + x.points + ')').join(' · ')}</p>` : ''}
+      ${end ? `<h2>Run complete · ${wins}/5 found · ${score}/5,000 pts</h2><p>Personal best · ${best}</p><div class="scorecard">${esc(share)}</div><button id="share">Copy scorecard</button><p>${state.rounds.map((x) => esc(x.answer.name) + ' (+' + x.points + ')').join(' · ')}</p>` : ''}
       <button class="primary" id="next">${end ? (mode === 'daily' ? 'Play endless' : 'Play again') : 'Next round →'}</button></div>`
     if (end)
       $('share').onclick = async () => {
@@ -237,7 +232,9 @@ function draw() {
           await navigator.clipboard.writeText(share)
           $('share').textContent = 'Copied!'
         } catch {
-          $('message').textContent = share
+          const selection = window.getSelection()
+          selection.selectAllChildren(document.querySelector('.scorecard'))
+          $('share').textContent = 'Selected — copy manually'
         }
       }
     $('next').onclick = () => {
@@ -251,25 +248,28 @@ function draw() {
     }
     return
   }
-  const tied =
-    left.length > 1 &&
-    left.every((i) => JSON.stringify(fields(i)) === JSON.stringify(fields(answer)))
-  const useful = new Set(left.map((i) => i.name[0])).size > 1 && !tied
+  const sameGear = (i) => JSON.stringify(fields(i)) === JSON.stringify(fields(answer))
+  const tied = rows.some(({ item }) => sameGear(item))
   let prefix = 1
-  if (tied)
-    while (
-      prefix < answer.name.length &&
-      left.filter((i) => i.name.startsWith(answer.name.slice(0, prefix))).length > 1
-    )
+  if (tied) {
+    const variants = r.board.map((id) => run.pool.find((i) => i.id === id)).filter(sameGear)
+    while (prefix < answer.name.length &&
+      variants.filter((i) => i.name.startsWith(answer.name.slice(0, prefix))).length > 1)
       prefix++
+  }
+  const tip = tied ? 'Same stats! Name starts with ' + answer.name.slice(0, prefix)
+    : hintText || (rows.length ? 'Bag follows level arrows. Use the other clues to narrow it down.'
+      : 'Pick an item to compare with the hidden gear.')
+  const hintLabel = r.hint ? 'Hint used' : !rows.length ? 'Hint after a miss'
+    : bag.length < 6 ? 'Hint needs 6+ items' : 'Halve bag · 3 coins'
   $('result').innerHTML =
-    `<div class="quest"><img src="chest.svg" alt=""><div><small>ROUND ${run.index + 1} / 5  ·  ${6 - rows.length} GUESSES LEFT</small><h1>${left.length === 1 ? 'One item fits!' : 'What’s in the chest?'}</h1><p>${tied ? 'Same stats! Name starts with ' + esc(answer.name.slice(0, prefix)) : r.hint ? 'First letter: ' + esc(answer.name[0]) : rows.length ? 'Check your clues or pick from the bag.' : 'Pick an item to compare with the hidden gear.'}</p></div></div>`
+    `<div class="quest"><img src="chest.svg" alt=""><div><small>ROUND ${run.index + 1} / 5  ·  ${6 - rows.length} GUESSES LEFT</small><h1>${bag.length === 1 ? 'One item fits!' : 'What’s in the chest?'}</h1><p>${esc(tip)}</p></div></div>`
   $('tools').innerHTML =
-    `<button id="toggle" aria-expanded="${openBag}">${openBag ? '▾' : '▸'} Bag · ${left.length} possible</button><button id="hint" ${coins < 3 || r.hint || !useful ? 'disabled' : ''}>${r.hint ? 'Letter: ' + esc(answer.name[0]) : useful ? 'First letter · 3 coins' : 'No letter needed'}</button>`
+    `<button id="toggle" aria-expanded="${openBag}">${openBag ? '▾' : '▸'} Bag · ${bag.length} left</button><button id="hint" ${coins < 3 || r.hint || !rows.length || bag.length < 6 ? 'disabled' : ''}>${hintLabel}</button>`
   $('toggle').onclick = () => {
     openBag = !openBag
     $('toggle').setAttribute('aria-expanded', openBag)
-    $('toggle').textContent = (openBag ? '▾' : '▸') + ' Bag · ' + left.length + ' possible'
+    $('toggle').textContent = (openBag ? '▾' : '▸') + ' Bag · ' + bag.length + ' left'
     drawBag()
   }
   $('hint').onclick = () => {
@@ -282,7 +282,7 @@ function draw() {
 }
 $('help').onclick = () => $('rules').showModal()
 async function load(name) {
-  const response = await fetch('data/' + name + '.json?v=png2', { cache: 'no-cache' })
+  const response = await fetch('data/' + name + '.json?v=card1', { cache: 'no-cache' })
   if (!response.ok) throw Error(name)
   return response.json()
 }

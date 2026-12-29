@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
-import { act, compare, inspect, makeRun, restore, search } from '../js/game.mjs'
+import { shareCard, act, compare, inspect, makeRun, restore, search } from '../js/game.mjs'
 const read = (name) =>
   JSON.parse(readFileSync(new URL('../data/' + name + '.json', import.meta.url)))
 const pool = read('pool'),
@@ -58,17 +58,26 @@ test('hint balance, duplicates, loss and streak reset', () => {
   assert.equal(act(s, 'hint'), false)
   act(s, s.rounds[0].target)
   act(s, 'next')
+  assert.equal(act(s, 'hint'), false)
+  const target = inspect(s).answer
+  const probe = pool.find((i) => i.level === (target.level > 20 ? 0 : 50))
+  act(s, probe.id)
+  const before = inspect(s).bag.length
   assert.ok(act(s, 'hint'))
+  const after = inspect(s).bag
+  assert.ok(after.length >= 3 && Math.abs(after.length - before / 2) <= .5)
+  assert.ok(after.includes(target))
+  assert.deepEqual(inspect(restore(JSON.stringify(s), day)).bag, after)
   assert.equal(act(s, 'hint'), false)
   act(s, s.rounds[1].target)
-  assert.equal(inspect(s).score, 1850)
+  assert.equal(inspect(s).score, 1750)
   act(s, 'next')
   for (const i of pool.filter((i) => i.id !== s.rounds[2].target).slice(0, 6)) {
     assert.ok(act(s, i.id))
     assert.equal(act(s, i.id), false)
   }
   assert.equal(inspect(s).streak, 0)
-  assert.equal(inspect(s).score, 1850)
+  assert.equal(inspect(s).score, 1750)
   assert.ok(inspect(s).done)
 })
 test('every scheduled answer stays deducible after guesses', () => {
@@ -200,7 +209,7 @@ test('v2 saves retain progress and receive updated source clues', () => {
   assert.deepEqual(fresh.rounds, s.rounds)
   assert.deepEqual(fresh.pool, s.pool)
 })
-test('bag uses every visible source symbol, not just the strongest match', () => {
+test('exact deduction uses every visible source symbol, not just the strongest match', () => {
   const s = structuredClone(run())
   const r = s.rounds[0]
   const [guess, other] = r.board.filter((id) => id !== r.target)
@@ -224,4 +233,37 @@ test('the deployed bundle includes original PNGs for the five reported bag items
   }
   assert.equal(icon(find('Kaiser')), '')
   delete globalThis.mapleIcons
+})
+
+test('the bag leaves non-level clues to the player and protects small bags', () => {
+  const s = structuredClone(run())
+  const r = s.rounds[0]
+  const [guess, ...others] = r.board.filter((id) => id !== r.target)
+  const item = (id) => s.pool.find((i) => i.id === id)
+  item(guess).level = 20
+  item(r.target).level = 22
+  others.forEach((id, k) => { item(id).level = k < 4 ? 55 : 10 })
+  s.credit = 3
+  act(s, guess)
+  assert.equal(inspect(s).bag.length, 5)
+  assert.equal(inspect(s).left.length, 1)
+  assert.equal(act(s, 'hint'), false)
+  r.hint = true
+  assert.match(inspect(restore(JSON.stringify(s), day)).hintText, /First letter/)
+  r.hintAt = 1
+  assert.equal(restore(JSON.stringify(s), day), undefined)
+})
+
+test('share is spoiler-free with six attempts per round and explicit hint and loss', () => {
+  const miss = { marks: ['×'] }, close = { marks: ['≈↑'] }
+  const rounds = [3,3,5,2,3].map((n,i) => ({
+    rows: Array(n).fill(close), won: true, hintText: [2,4].includes(i) ? 'secret' : '',
+  }))
+  const lines = shareCard('2026-12-29', {rounds, score:3600, wins:5}).split('\n')
+  assert.deepEqual(lines.slice(1,7), ['5/5 found · 3,600 pts', '🟨🟨🟩⬜⬜⬜', '🟨🟨🟩⬜⬜⬜',
+    '🟨🟨🟨🟨🟩⬜ 💡', '🟨🟩⬜⬜⬜⬜', '🟨🟨🟩⬜⬜⬜ 💡'])
+  rounds[0] = { rows: Array(6).fill(miss), won: false }
+  const card = shareCard('practice', {rounds, score:2800, wins:4})
+  assert.match(card, /Endless.*\n4\/5.*\n⬛⬛⬛⬛⬛🟥/)
+  assert.doesNotMatch(card, /secret/)
 })

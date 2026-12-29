@@ -4,9 +4,9 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>MapleGuessr · Equipment Expedition</title>
-    <link rel="stylesheet" href="css/style.css?v=png2" />
+    <link rel="stylesheet" href="css/style.css?v=card1" />
     <script src="js/item-pngs.js"></script>
-    <script type="module" src="js/main.js?v=png2"></script>
+    <script type="module" src="js/main.js?v=card1"></script>
   </head>
   <body>
     <header>
@@ -61,9 +61,9 @@
         Use ↑ ↓ to change it or Esc to close.
       </p>
       <p>
-        You have six tries per item. The bag grows from 12 to 64 items. Every guess rules out items
-        that would give different clues. Colors and variants are separate answers. If identical
-        clues leave several variants, look for the free name clue.
+        You have six tries per item. The bag grows from 12 to 64 items. The bag removes guesses
+        and follows only the level arrows or exact level. Use proximity and the other clues yourself.
+        Guess a variant with identical stats and sources to get a free name clue.
       </p>
       <p>
         <b>✓ Match</b> · Same value or at least one identical source.<br />
@@ -78,11 +78,14 @@
       </p>
       <p>
         Earn one coin the first time each column matches or comes close per round. Coins carry
-        through the run. Spend three to reveal the first letter once per round.
+        through the run. After a miss, spend three coins to keep the alphabetical half
+        containing the answer. This works once per round with at least six items in the bag.
       </p>
       <p>
         A first try earns 1,000 points. Each miss costs 100 and a hint costs 150. Six misses score
-        zero and reset your streak. Finish all five to see your total.
+        zero and reset your streak. Finish all five to copy your scorecard. Each row shows six tries.
+        🟨 means a miss with a matching or close clue, ⬛ a miss without one, 🟩 a win,
+        🟥 a loss, ⬜ an unused try and 💡 a paid hint.
       </p>
       <p>
         Daily changes at midnight UTC. Endless lets you replay with fresh bags. Progress stays in
