@@ -12,6 +12,39 @@ def unique(rows, key):
     counts = Counter(r[key] for r in rows)
     return {r[key]: r for r in rows if r[key] and counts[r[key]] == 1}
 
+def accepted_drop(row):
+    # A negative or disputed report vetoes the same pair from every input.
+    if row.get('downvoted') or row.get('disputed') or row.get('heavyDownvotes'):
+        return False
+    if 'score' in row:
+        return type(row['score']) in (float, int) and row['score'] > 0
+    return bool(row.get('confirmedPage'))
+
+def reconcile_drops(pool, rows):
+    catalog = unique(pool, 'id')
+    accepted, rejected = set(), set()
+    for row in rows:
+        gid = row['id']
+        if gid not in catalog or catalog[gid]['name'] != row['name'] or not row['mob'].strip():
+            raise ValueError(f'Check drop identity: {row}')
+        pair = (gid, row['mob'])
+        (accepted if accepted_drop(row) else rejected).add(pair)
+    approved = defaultdict(set)
+    for gid, mob in accepted - rejected:
+        approved[gid].add(mob)
+    for i in pool:
+        names = approved[i['id']].copy()
+        values = set()
+        for source in i['sources'] or []:
+            if source.startswith('Drop: '):
+                mob = source[6:].split(' (')[0]
+                if mob not in names:
+                    continue
+                names.remove(mob)
+            values.add(source)
+        values.update('Drop: '+m for m in names)
+        i['sources'] = sorted(values) or None
+
 def convert(folder, review):
     gear = read(folder, 'gear')
     items = read(folder, 'items')
@@ -62,7 +95,8 @@ def convert(folder, review):
         if str(gid) in extra:
             key,label = extra[str(gid)]
             candidates = [(k,v) for k,v in candidates if k != key] + [(key,label)]
-        verified = sorted({value for key,value in candidates if key in allowed})
+        verified = sorted({value for key,value in candidates
+                           if key in allowed or value.startswith(('Craft: ', 'Quest: '))})
         if not verified and 'released' not in allowed:
             print('No current release evidence:',gid,name,file=sys.stderr)
             continue
@@ -86,6 +120,7 @@ def convert(folder, review):
             group=group,category=item['category'],slots=item['slots'],sources=[item['source']]))
     if len(unique(result,'id')) != len(result) or len(unique(result,'name')) != len(result):
         raise ValueError('Duplicate item in the merged catalog')
+    reconcile_drops(result, read(ROOT/'data', 'drops'))
     return result
 
 if __name__ == '__main__':

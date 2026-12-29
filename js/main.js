@@ -1,6 +1,7 @@
-import { icon } from './icons.mjs?v=hearth1'
+import { icon } from './icons.mjs?v=png2'
 import {
   rotation,
+  sourceFeedback,
   act,
   classes,
   inspect,
@@ -8,8 +9,16 @@ import {
   normalize,
   restore,
   search,
-} from './game.mjs?v=hearth1'
+} from './game.mjs?v=png2'
 
+document.addEventListener(
+  'error',
+  (event) => {
+    const el = event.target
+    if (el instanceof HTMLImageElement && el.matches('.gear-icon')) el.remove()
+  },
+  true,
+)
 const $ = (id) => document.getElementById(id)
 const esc = (value) =>
   String(value).replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;')
@@ -126,9 +135,20 @@ $('guess').onsubmit = (e) => {
     input.focus()
   } else $('next').focus()
 }
+function sourcesHTML(item, target) {
+  return sourceFeedback(item.sources, target?.sources)
+    .map(({ label, mark, tone }) => {
+      const color = target || tone === 'craft' ? tone : 'neutral'
+      const cue = target ? `<b>${mark}</b> ` : ''
+      return `<span class="method ${color}">${cue}${esc(label)}</span>`
+    })
+    .join('')
+}
 function row({ item, marks }) {
   return `<article><strong>${icon(item)}${esc(item.name)}</strong>${fields(item)
     .map((v, k) => {
+      if (k === 4)
+        return `<div class="methods"><small>${labels[k]}</small>${sourcesHTML(item, state.answer)}</div>`
       const m = marks[k],
         tone = m === '✓' ? 'yes' : m.includes('≈') ? 'near' : m === '?' ? 'unknown' : 'miss'
       return `<div class="${tone}"><small>${labels[k]}</small><b>${m}</b> ${esc(v)}</div>`
@@ -208,7 +228,7 @@ function draw() {
     $('result').innerHTML =
       `<div class="reveal"><small>${won ? 'FOUND IN ' + rows.length + ' / 6  ·  +' + points + ' PTS' : 'OUT OF GUESSES'}</small><h1>${icon(answer)}${esc(answer.name)}</h1>
       <p>Lv ${answer.level} · ${esc(fields(answer).slice(1, 3).join(' · '))} · Upgrade slots: ${fields(answer)[3]}</p>
-      <p>${esc(fields(answer)[4])}</p><p>${esc(lesson)}</p>
+      <div class="answer-methods">${sourcesHTML(answer)}</div><p>${esc(lesson)}</p>
       ${end ? `<h2>Run complete · ${wins}/5 found · ${score}/5,000 pts</h2><p>Personal best · ${best}</p><button id="share">Copy results</button><p>${state.rounds.map((x) => esc(x.answer.name) + ' (+' + x.points + ')').join(' · ')}</p>` : ''}
       <button class="primary" id="next">${end ? (mode === 'daily' ? 'Play endless' : 'Play again') : 'Next round →'}</button></div>`
     if (end)
@@ -262,7 +282,7 @@ function draw() {
 }
 $('help').onclick = () => $('rules').showModal()
 async function load(name) {
-  const response = await fetch('data/' + name + '.json?v=hearth1', { cache: 'no-cache' })
+  const response = await fetch('data/' + name + '.json?v=png2', { cache: 'no-cache' })
   if (!response.ok) throw Error(name)
   return response.json()
 }

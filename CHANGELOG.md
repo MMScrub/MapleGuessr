@@ -1,5 +1,11 @@
 # Changelog
 
+## Item artwork and source clues · 2026-12-29
+
+- Added Classic World item icons for 377 of the 391 items. The other 14 show their names and details. A broken image no longer leaves an empty frame.
+- Each acquisition method now has its own clue. Crafting recipes appear in yellow. The bag uses each source clue to narrow the remaining choices.
+- Reviewed the equipment sources and refreshed saved clues without changing answers or guesses.
+
 ## Equipment and icons · 2026-12-28
 
 - Added 17 pieces of Classic World gear, bringing the catalog to 391. Look for Manhole Cover, Kaiser, Firefly Earrings and the four Antennae variants.

@@ -18,7 +18,7 @@ You guess **Arc Staff**. The level says **45 ≈↑**, so you're looking for lev
 | Class | ✓ Same classes. ≈ Some overlap, including gear anyone can wear. |
 | Category | ✓ Same category. ≈ Both weapons or both armor, including accessories. |
 | Upgrade slots | ✓ Same number. ↑ More slots or ↓ fewer. |
-| Source | ✓ A shared source. ≈ Same kind of source, like two different monsters. |
+| Source | ✓ A shared source. Crafting is always yellow. Read each symbol separately. ≈ Same kind of source, like two different monsters. |
 
 **×** means different. **?** means a detail is unknown. Each color variant is a separate answer.
 
@@ -29,3 +29,9 @@ The first ✓ or ≈ in each column earns one coin per round. Once per round, sp
 Created by Jacob ([@MMScrub](https://github.com/MMScrub)).
 
 [Local setup, equipment sources and credits](tools/README.md) · [Changelog](CHANGELOG.md)
+
+## Artwork credits
+
+MapleStory Classic World item artwork © NEXON. The item icons come from [Bromelda’s MapleStory Classic Database](https://github.com/Bromelda/maplestory-classic-database).
+
+MapleGuessr is an unofficial fan project. It is not affiliated with or endorsed by NEXON. This credit grants no permission to reuse the artwork.

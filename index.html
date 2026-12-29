@@ -4,8 +4,9 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>MapleGuessr · Equipment Expedition</title>
-    <link rel="stylesheet" href="css/style.css?v=hearth1" />
-    <script type="module" src="js/main.js?v=hearth1"></script>
+    <link rel="stylesheet" href="css/style.css?v=png2" />
+    <script src="js/item-pngs.js"></script>
+    <script type="module" src="js/main.js?v=png2"></script>
   </head>
   <body>
     <header>
@@ -67,10 +68,13 @@
       <p>
         <b>✓ Match</b> · Same value or at least one identical source.<br />
         <b>≈ Close</b> · Within 5 levels, overlapping classes, same family (weapon or armor
-        including accessories), or same source type.<br />
+        including accessories), or same source type. A yellow Craft label always identifies an
+        available recipe. Its symbol shows whether the answer shares that source. Only the
+        comparison symbol earns coins.<br />
         <b>↑ ↓</b> · The answer has a higher or lower equip level or upgrade slot count than shown.
         ✓ means equal. All classes overlaps any job.<br />
-        <b>× Different</b> · No match. <b>? Unknown</b> · Either record lacks verified data.
+        <b>× Different</b> · No verified match. Unlisted sources are unknown. <b>? Unknown</b> ·
+        Either record lacks verified data.
       </p>
       <p>
         Earn one coin the first time each column matches or comes close per round. Coins carry
@@ -83,6 +87,11 @@
       <p>
         Daily changes at midnight UTC. Endless lets you replay with fresh bags. Progress stays in
         this browser.
+      </p>
+      <p>
+        Unofficial fan project. MapleStory artwork © NEXON. Drop checks include
+        <a href="https://meowdb.com/msclassic">NiaDB</a> and
+        <a href="https://maplestory-classic.com/monsters">MapleStory Classic</a>.
       </p>
     </dialog>
   </body>

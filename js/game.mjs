@@ -36,6 +36,26 @@ function sourceMatch(a, b) {
   if (a.some((x) => b.includes(x))) return '✓'
   return a.some((x) => b.some((y) => x.split(':')[0] === y.split(':')[0])) ? '≈' : '×'
 }
+export function sourceFeedback(sources, target) {
+  if (!sources?.length) return [{ label: 'Unknown', mark: '?', tone: 'unknown' }]
+  return sources.map((label) => {
+    const mark = sourceMatch([label], target)
+    const tone = label.startsWith('Craft: ')
+      ? 'craft'
+      : mark === '✓'
+        ? 'yes'
+        : mark === '≈'
+          ? 'near'
+          : mark === '?'
+            ? 'unknown'
+            : 'miss'
+    return { label, mark, tone }
+  })
+}
+function signature(item, target, marks) {
+  const details = sourceFeedback(item.sources, target.sources)
+  return marks.join() + details.map((entry) => entry.mark).join('')
+}
 export function compare(g, t) {
   const d = t.level - g.level
   return [
@@ -88,7 +108,7 @@ export function makeRun(pool, deck, day) {
     while (board.length < size) board.push(pick(bag))
     return { target: targets[r], board: board.sort((a, b) => a - b), guesses: [], hint: false }
   })
-  return { version: 2, day, pool, rounds, index: 0 }
+  return { version: 3, day, pool, rounds, index: 0 }
 }
 
 export function inspect(run) {
@@ -116,8 +136,9 @@ export function inspect(run) {
           row.earned++
         }
       })
+      const clues = signature(row.item, answer, row.marks)
       left = left.filter(
-        (i) => i.id !== row.item.id && compare(row.item, i).join() === row.marks.join(),
+        (i) => i.id !== row.item.id && signature(row.item, i, compare(row.item, i)) === clues,
       )
     }
     if (r.hint) {
@@ -153,9 +174,9 @@ export function act(run, action) {
 export function restore(raw, day, catalog = []) {
   try {
     const s = JSON.parse(raw)
-    // Keep previous boards and guesses. Only fill the new clue by stable equipment ID.
-    const migrating = s.version === 1
-    if (migrating) {
+    // Preserve existing boards and guesses during catalog migrations.
+    const migrating = s.version === 1 || s.version === 2
+    if (s.version === 1) {
       const slots = new Map(catalog.map((i) => [i.id, i.slots]))
       if (!slots.size) return
       for (const i of s.pool) {
@@ -164,8 +185,16 @@ export function restore(raw, day, catalog = []) {
       }
       s.version = 2
     }
+    if (s.version === 2) {
+      const current = new Map(catalog.map((i) => [i.id, i]))
+      if (!current.size) return
+      for (const item of s.pool) {
+        if (current.has(item.id)) item.sources = current.get(item.id).sources
+      }
+      s.version = 3
+    }
     if (
-      s.version !== 2 ||
+      s.version !== 3 ||
       s.day !== day ||
       !Number.isInteger(s.index) ||
       s.index < 0 ||
@@ -211,12 +240,12 @@ export function restore(raw, day, catalog = []) {
         return
     }
     if (new Set(s.rounds.map((r) => r.target)).size !== 5) return
-    // Honor hints already bought with a trade match before the switch to slots.
+    // Honor hints already bought with previous clue rules.
     if (migrating) {
       delete s.credit
       s.credit = Math.max(0, ...inspect(s).rounds.map((r) => -r.coins))
     }
-    if (s.credit !== undefined && (!Number.isInteger(s.credit) || s.credit < 0 || s.credit > 5))
+    if (s.credit !== undefined && (!Number.isInteger(s.credit) || s.credit < 0 || s.credit > 10))
       return
     const states = inspect(s).rounds
     if (states.some((r, n) => r.coins < 0 || (n < s.index && !r.done))) return

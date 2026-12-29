@@ -111,14 +111,15 @@ test('existing trade saves keep their answers, guesses and new slot values', () 
 })
 
 import { rotation } from '../js/game.mjs'
-import { icon, symbol } from '../js/icons.mjs'
+import { icon } from '../js/icons.mjs'
 
-test('every catalog entry has a local icon and variants can differ', () => {
-  for (const i of pool) {
-    assert.ok(symbol(i), i.name)
-    assert.match(icon(i), /gear-icon/)
-  }
-  assert.notEqual(icon(find('Moonlight Antennae')), icon(find('Moss Antennae')))
+test('missing images leave no placeholder or wrapper', () => {
+  for (const item of pool) assert.equal(icon(item, {}), '')
+  const i = find('Cromi')
+  const files = { [i.id]: 'data:image/png;base64,AAAA' }
+  assert.match(icon(i, files), /^<img class="gear-icon"/)
+  assert.equal(icon(find('Kaiser'), files), '')
+  assert.equal(icon(i, { [i.id]: 'broken' }), '')
 })
 test('December equipment has unique keys and verified sources', () => {
   const patch = read('hearth')
@@ -148,4 +149,79 @@ test('old daily boards stay fixed and the new schedule includes the patch', () =
     v2.slice(0, 5),
   )
   assert.ok(s.rounds.some((r) => !deck.includes(r.target)))
+})
+
+import { pngFor } from '../js/icons.mjs'
+import { sourceFeedback } from '../js/game.mjs'
+test('PNG lookups are by positive ID only; unknown, malformed and local IDs are hidden', () => {
+  const item = find('Cromi')
+  const src = 'data:image/png;base64,AAAA'
+  const files = { [item.id]: src, [-5701]: src }
+  assert.equal(pngFor(item, files), src)
+  assert.equal(pngFor({ ...item, id: 123 }, files), null)
+  assert.equal(pngFor(find('Manhole Cover'), files), null)
+  assert.equal(pngFor(item, { [item.id]: 'javascript:invalid' }), null)
+})
+test('multiple sources stay visible; yellow crafting never awards a false match', () => {
+  const sources = find('Blue Counter').sources
+  assert.deepEqual(
+    sources.filter((s) => s.startsWith('Drop:')),
+    ['Drop: Echopus', 'Drop: Mummydog', 'Drop: Skeledog'],
+  )
+  for (const target of [null, ['Shop: Sam'], ['Craft: Tailoring Lv 1'], sources]) {
+    assert.equal(sourceFeedback(sources, target)[0].tone, 'craft')
+  }
+  const detail = sourceFeedback(sources, ['Drop: Mummydog'])
+  assert.deepEqual(
+    detail.map((x) => x.tone),
+    ['craft', 'near', 'yes', 'near'],
+  )
+  assert.deepEqual(
+    detail.map((x) => x.mark),
+    ['×', '≈', '✓', '≈'],
+  )
+  assert.equal(sourceFeedback(null, null)[0].mark, '?')
+  assert.equal(sourceFeedback(sources, null)[0].mark, '?')
+  assert.equal(compare(find('Blue Counter'), { ...pool[0], sources: ['Shop: Sam'] })[4], '×')
+})
+test('downvoted and unverified sources are absent', () => {
+  assert.deepEqual(find('Cromi').sources, ['Drop: Malady', 'Drop: Myewood'])
+  assert.ok(!find('Blue Baseball Cap').sources.includes('Drop: Ligator'))
+  assert.ok(find('Blue Baseball Cap').sources.includes('Drop: Jr. Necki'))
+  assert.ok(!find("Lion's Fang").sources.includes('Drop: Rotten Mushroom'))
+})
+test('v2 saves retain progress and receive updated source clues', () => {
+  const s = run()
+  act(s, find('Cromi').id)
+  const old = structuredClone(s)
+  old.version = 2
+  old.pool.find((i) => i.name === 'Cromi').sources = ['Drop: Malady']
+  const fresh = restore(JSON.stringify(old), day, pool)
+  assert.deepEqual(fresh.rounds, s.rounds)
+  assert.deepEqual(fresh.pool, s.pool)
+})
+test('bag uses every visible source symbol, not just the strongest match', () => {
+  const s = structuredClone(run())
+  const r = s.rounds[0]
+  const [guess, other] = r.board.filter((id) => id !== r.target)
+  const item = (id) => s.pool.find((i) => i.id === id)
+  const a = item(r.target)
+  Object.assign(item(other), { ...a, id: other, name: 'Other', sources: ['Drop: Bat'] })
+  a.sources = ['Drop: Fox']
+  item(guess).sources = ['Drop: Fox', 'Drop: Bat']
+  assert.deepEqual(compare(item(guess), a), compare(item(guess), item(other)))
+  act(s, guess)
+  const left = inspect(s).left
+  assert.ok(left.includes(a))
+  assert.ok(!left.includes(item(other)))
+})
+
+test('the deployed bundle includes original PNGs for the five reported bag items', async () => {
+  await import('../js/item-pngs.js')
+  for (const name of ['Bronze Koif', 'Brown Lolico Pants', 'Brown Corporal', 'Bronze Football Helmet', 'Sky Shark']) {
+    const item = find(name)
+    assert.match(icon(item), /<img class="gear-icon" alt="" src="data:image\/png;base64,iVBOR/)
+  }
+  assert.equal(icon(find('Kaiser')), '')
+  delete globalThis.mapleIcons
 })
