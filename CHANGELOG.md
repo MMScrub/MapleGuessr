@@ -1,10 +1,24 @@
 # Changelog
-All notable changes to this project will be documented in this file.
 
-The format is based on *Keep a Changelog*,
-and this project adheres to semantic versioning (pre-1.0).
+## Expedition · 2026-12-28
 
----
+### Added
+
+- Five-round Daily and Endless runs. Narrow the bag with each guess and spend coins on a first-letter hint.
+- Typo-tolerant search with keyboard selection and full item names on mobile.
+- A custom mouse cursor that changes when you press the left button. The search field keeps its text cursor.
+
+### Changed
+
+- Rebuilt the equipment catalog with reviewed MapleStory Classic World weapons, armor and acquisition sources.
+- Replaced tradability with upgrade slots. A check means the same count. Arrows tell you whether the answer has more or fewer slots.
+- Daily answers follow a fixed list of equipment IDs and reset at midnight UTC.
+
+### Fixed
+
+- Completed rounds survive reloads and reject extra guesses. Invalid saves no longer block startup.
+- Earlier Expedition saves keep their bags, guesses and purchased hints when switching to upgrade slots.
+- Missing source information now shows a question mark and earns no match credit.
 
 ## [0.3.2] – 2026-02-08
 ### Added

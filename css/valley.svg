@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 300" preserveAspectRatio="xMidYMax slice" shape-rendering="crispEdges">
+<defs>
+<linearGradient id="sky" x2="0" y2="1"><stop stop-color="#65b7ec"/><stop offset=".6" stop-color="#daf6fa"/><stop offset="1" stop-color="#fff7cf"/></linearGradient>
+<g id="cloud" fill="#fff" opacity=".78"><path d="M0 20h7v-5h9v-5h7V4h6V1h13v3h7v7h11v4h5v4h10v4H0z"/><path d="M-8 25h17v2H-8zm68 0h24v2H60z"/></g>
+<g id="fir"><path d="M0 0l-11 22h5l-12 18h9l-15 22h48L9 40h9L6 22h5z"/></g>
+<g id="tree">
+<path fill="#7f5040" d="M-6 30h13v40h6v6h-28v-6h9z"/><path fill="#bc7652" d="M-4 34h5v36h-5z"/>
+<path fill="#296667" d="M-25 10h7V1h11v-6h16v5h12v10h7v12h6v17h-6v7H16v5h-32v-4h-11v-7h-6V21h8z"/>
+<path fill="#4daf64" d="M-24 10h8V1h10v-5H8v6h12v10h6v10h6v11h-9v6H8v4H-7v-7h-9v5h-10v-7h-5V22h7z"/>
+<path fill="#9cd449" d="M-23 11h8V2h10v-5H7v6h12v10h5v12H12v6H1v-8h-12v6h-16v-7h4z"/>
+<path fill="#d4ef6b" d="M-14 6h10v-8h9v8H0v5h-14zm-7 10h7v4h-7z"/>
+</g>
+<g id="shroom"><path fill="#693f36" d="M-5 0h10v10H-5zM-12-5h3v-6h4v-3H5v3h4v6h3v7h-24z"/><path fill="#fff0b9" d="M-3 2h6v6h-6z"/><path fill="#fc7333" d="M-10-4h3v-6h4v-2h6v2h4v6h3v4h-20z"/><path fill="#fff4ce" d="M-6-8h4v4h-4zm8 3h4v3H2z"/></g>
+</defs>
+<path fill="url(#sky)" d="M0 0h480v300H0z"/>
+<use href="#cloud" x="12" y="39"/><use href="#cloud" x="384" y="60"/><use href="#cloud" x="296" y="12"/><use href="#cloud" transform="translate(58 103) scale(.7)"/>
+<path fill="#8cd1d5" d="M0 142l30-21 52 41 68-30 103 29 64-37 56 27 59-50 48 38v150H0z"/>
+<path fill="#6bbdb6" d="M0 120l56 66 49-18 48 13 83-40 111 44 80-34 53 13v120H0z"/>
+<g fill="#4fa59c">
+<use href="#fir" x="20" y="150"/><use href="#fir" x="55" y="165"/><use href="#fir" x="81" y="140"/><use href="#fir" x="394" y="170"/><use href="#fir" x="427" y="144"/><use href="#fir" x="455" y="154"/></g>
+<path fill="#539c64" d="M0 200h57v15h350v-13h73v98H0z"/>
+<use href="#tree" transform="translate(463 123) scale(1.6)"/><use href="#tree" transform="translate(20 117) scale(1.7)"/><use href="#tree" x="68" y="172"/><use href="#tree" x="405" y="183"/>
+<path fill="#93cd4d" d="M0 237h31v6h33v9h59v9h278v-8h31v-12h48v59H0z"/>
+<path fill="#c6df58" d="M0 251h46v8h38v6h334v-5h30v-6h32v46H0z"/>
+<use href="#shroom" x="30" y="238"/><use href="#shroom" transform="translate(47 248) scale(.65)"/><use href="#shroom" x="453" y="242"/>
+<path fill="#976043" d="M0 283h480v17H0z"/><path fill="#509646" d="M0 276h480v11H0z"/><path fill="#a3dc49" d="M0 270h480v11H0z"/>
+</svg>

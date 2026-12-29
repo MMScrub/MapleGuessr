@@ -1,59 +1,31 @@
- 🎯 MapleGuessr (Early Access v0.3.2)
+# MapleGuessr
 
-A daily guessing game for MapleLegends items, inspired by Wordle-style mechanics.  
-Guess the hidden item by entering names — the table will give you feedback on your guess based on stats and source.
+[**Play MapleGuessr**](https://mmscrub.github.io/MapleGuessr/)
 
-## 📖 How to Play
-1. ▶️ The game auto-starts in **Daily** mode. Click **MapleGuessr** to return to the menu (Equipment only; NPCs/Bosses are WIP).
-2. ⌨️ Enter your guess. The suggestion list helps with spelling and narrows as hints unlock.
-3. 📊 The table compares your guess to the answer:
-   - 🟩 **Green** = Exact match
-   - 🟨 **Yellow** = Close match (Equip Level gap ≤ ±20, or same source type but different specific source)
-   - ⬛ **Grey** = No match
-4. ⬆️⬇️ **Equip Level (Range)**
-   - Items use **min–max** level ranges (e.g., `50–90`).
-   - `✓` means your range **overlaps** the answer’s range.
-   - `↑` means the answer’s range is **higher**.
-   - `↓` means the answer’s range is **lower**.
-5. 🧠 **Hints** (under Mode)
-   - Hint 1: Source badges
-   - Hint 2: Weapon / Armor / Acc (earlier)
-   - Hint 3: Exact category (e.g., `One-Handed Sword`)
-   - Hint 4: Category + classes
-   - Hint 5: Category + classes + source
-6. 🎛 **Settings (⚙)**
-   - Abbreviate class names (live)
-   - Show hints (live)
-7. ♾ **Endless Mode**
-   - Toggle via **Endless Mode** button
-   - Use **Next Item** to keep going
-8.  "Dropped By / Source" includes badges:
-   - [PQ], [Gachapon], [Quest], [Mob], [Store], [Event]
-9. 🔄 Keep guessing until you find the correct item!
+How well do you remember the gear in MapleStory Classic World? You get **six guesses** to find one mystery item in your bag. Solve all five rounds to keep your streak alive. The first bag has 12 items. The last has 64.
 
-## 🛠 Development Notes
-- The app is split into `index.html`, `css/style.css`, and `js/main.js`.
-- Data is loaded from `data/pool.json` (run with a local server like Live Server).
-- Equip Level is stored as **minLevel/maxLevel**; missing values are treated as `0` for display.
-- Data accuracy is based on MapleLegends (v62) with custom exceptions where applicable.
-- Certain items are compiled together to keep gameplay fair and fun (e.g., color/gender variants).
+Pick an item from the bag or search the whole catalog to test a hunch. Use the arrow keys to highlight a suggestion and Enter to guess. Each guess clears out everything that no longer fits the clues.
 
-## 📅 Changelog 🧩 Update v0.3.2 – Mobile + UX
-- Mobile table scaling and column clipping (ellipsis)
-- Column headers shortened for mobile readability
-- Source badges as the first hint (badge-only) and cumulative hint display
-- Search matches category terms across all playable items
-- Drop/source formatting improvements (multi‑tags, ordering, truncation)
-- Wordle-style share output uses last 6 rows + total guesses
-- Exact source match highlighted in green
+## A quick round
 
-## 🚀 Future Plans
-- Expand item list
-- Implement daily leaderboard
-- Add NPC and Boss categories
----
+You guess **Arc Staff**. The level says **45 ≈↑**, so you're looking for level 46–50. Magician and seven upgrade slots match. Staff is only close, so look for another kind of weapon. You spot **Cromi**, a level 50 wand, in the bag. That's it! Two guesses earn you **900 points**.
 
-## 📜 Credits
-- Created by Jacob / MMScrub  | Play-Tested by @lynerd 
-- Inspired by **MapleLegends** and community projects like **MCDLE**, and **Wordle** 
-- See CHANGELOG.md for details
+## Reading the clues
+
+| Clue | What it tells you |
+| --- | --- |
+| Equip level | ✓ Same level. ↑ Higher or ↓ lower. ≈ means within five levels. |
+| Class | ✓ Same classes. ≈ Some overlap, including gear anyone can wear. |
+| Category | ✓ Same category. ≈ Both weapons or both armor, including accessories. |
+| Upgrade slots | ✓ Same number. ↑ More slots or ↓ fewer. |
+| Source | ✓ A shared source. ≈ Same kind of source, like two different monsters. |
+
+**×** means different. **?** means a detail is unknown. Each color variant is a separate answer.
+
+The first ✓ or ≈ in each column earns one coin per round. Once per round, spend three coins to reveal the first letter, or save them for a bigger bag. A win starts at 1,000 points. Each miss costs 100 points and buying a hint costs 150. Six misses score zero and break your streak.
+
+**Daily** resets at midnight UTC. **Endless** gives you fresh runs whenever you want. This browser saves your progress separately for each mode.
+
+Created by Jacob ([@MMScrub](https://github.com/MMScrub)). Playtested by @lynerd.
+
+[Local setup, equipment sources and credits](tools/README.md) · [Changelog](CHANGELOG.md)
